@@ -16,11 +16,11 @@ namespace Demo.Models
 		public string? EmpName { get; set; }
 		public decimal Salary { get; set; }
 		public int Age { get; set; }
-		public string Email { get; set; }
-		public string PhoneNumber { get; set; }
+		public string? Email { get; set; }
+		public string? PhoneNumber { get; set; }
 		public string? Password { get; set; }
 		[NotMapped]
-		public string? UserName => Email.Split('@').ToString();
+		public string? UserName => Email?.Split('@').ToString();
 
 		// Navigation Property [One]
 		// Ef Core -> Employee May Be Manage One Department [Optional]
@@ -37,6 +37,8 @@ namespace Demo.Models
 		public int? DepartmentId { get; set; }
 
 		[InverseProperty(nameof(EmployeeProject.Employee))]
-		public virtual EmployeeProject? EmployeeProject { get; set; } 
-	}
+        //public virtual EmployeeProject? EmployeeProject { get; set; } 
+        public virtual ICollection<EmployeeProject> EmployeeProjects { get; set; } = new HashSet<EmployeeProject>();
+
+    }
 }

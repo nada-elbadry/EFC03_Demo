@@ -10,17 +10,26 @@ namespace Demo.Models
 {
 	internal class EmployeeProject
 	{
-		[Key]
-		[ForeignKey(nameof(Employee))]
-		public int EmployeeId { get; set; }
+        //[Key]
+        //[ForeignKey(nameof(Employee))]
+        //public int EmployeeId { get; set; }
 
-		[InverseProperty(nameof(Employee.EmployeeProject))]
-		public virtual Employee Employee { get; set; } = null!;
+        //[InverseProperty(nameof(Employee.EmployeeProject))]
+        //public virtual Employee Employee { get; set; } = null!;
 
-		public int ProjectId { get; set; }
+        //public int ProjectId { get; set; }
 
-		[InverseProperty(nameof(Project.ProjectEmployees))]
-		public virtual Project Project { get; set; } = null!;
+        //[InverseProperty(nameof(Project.ProjectEmployees))]
+        //public virtual Project Project { get; set; } = null!;
 
-	}
+        public int EmployeeId { get; set; }
+        [ForeignKey(nameof(EmployeeId))]
+        public Employee? Employee { get; set; }
+
+        public int ProjectId { get; set; }
+        [ForeignKey(nameof(ProjectId))]
+        public Project? Project { get; set; }
+
+        public DateTime AssignedDate { get; set; } = DateTime.Now;
+    }
 }

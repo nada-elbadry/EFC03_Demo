@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace Demo.Data
 {
-	internal static class CompanyDbContextSeed
+	internal static class CompanyG01DbContextSeed
 	{
 		public static bool DataSeeding(CompanyG01DbContext dbContext)
 		{
