@@ -1,5 +1,4 @@
 ﻿
-
 using Demo.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
@@ -19,9 +18,13 @@ namespace EF01.Contexts
 
         public DbSet<Employee> Employees { get; set; }
         public DbSet<Department> Departments { get; set; }
+        public DbSet<Project> Projects { get; set; }
+        public DbSet<EmployeeProject> EmployeeProjects { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            base.OnModelCreating(modelBuilder);
             // ✅ Configure One-to-One Relationship
             modelBuilder.Entity<Department>()
                 .HasOne(d => d.Manager)
@@ -96,19 +99,19 @@ namespace EF01.Contexts
             //			.IsRequired()// Make Relationship Required [FK Not Allow Null]	
             //			.OnDelete(DeleteBehavior.Restrict);
 
-
-            modelBuilder.Entity<EmployeeProject>().HasKey(EP => EP.EmployeeId);
+            modelBuilder.Entity<EmployeeProject>()
+                .HasKey(ep => new { ep.EmployeeId, ep.ProjectId });
 
             modelBuilder.Entity<EmployeeProject>()
-                        .HasOne(EP => EP.Employee)
-                        .WithOne(E => E.EmployeeProject)
-                        .HasForeignKey<EmployeeProject>(EP => EP.EmployeeId);
-
+                .HasOne(ep => ep.Employee)
+                .WithMany(e => e.EmployeeProjects)
+                .HasForeignKey(ep => ep.EmployeeId);
 
             modelBuilder.Entity<EmployeeProject>()
-                        .HasOne(EP => EP.Project)
-                        .WithMany(P => P.ProjectEmployees)
-                        .HasForeignKey(EP => EP.ProjectId);
+                .HasOne(ep => ep.Project)
+                .WithMany(p => p.ProjectEmployees)
+                .HasForeignKey(ep => ep.ProjectId);
+
 
             //modelBuilder.Entity<Student>()
             //			.HasMany(S => S.Courses)

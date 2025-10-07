@@ -1,4 +1,6 @@
-﻿using EF01.Contexts;
+﻿using Demo.Models;
+using EF01.Contexts;
+using Microsoft.EntityFrameworkCore;
 
 namespace EFC03_Demo
 {
@@ -11,7 +13,7 @@ namespace EFC03_Demo
             //Use Fluent API to configure the delete behavior
 
             #region Many To Many Relationship
-            //CompanyDbContext dbContext = new CompanyDbContext();
+            //CompanyG01DbContext dbContext = new CompanyG01DbContext();
 
             //dbContext.Students.Add(new Student()
             //{
@@ -57,7 +59,7 @@ namespace EFC03_Demo
 
             #region Manual Data Seeding 
 
-            //CompanyDbContext dbContext = new CompanyDbContext();
+            //CompanyG01DbContext dbContext = new CompanyG01DbContext();
             //var Project01 = new Project() { PName = "P01" };
             //var Project02 = new Project() { PName = "P02" };
             //var Project03 = new Project() { PName = "P03" };
@@ -69,9 +71,9 @@ namespace EFC03_Demo
 
             #region Dynamic Data Seeding 
 
-            //using CompanyDbContext dbContext = new CompanyDbContext();
+            //using CompanyG01DbContext dbContext = new CompanyG01DbContext();
 
-            //bool DataSeeded = CompanyDbContextSeed.DataSeeding(dbContext);
+            //bool DataSeeded = CompanyG01DbContextSeed.DataSeeding(dbContext);
             //if (DataSeeded)
             //	Console.WriteLine("Data Seeded Successfully");
             //else
@@ -500,6 +502,64 @@ namespace EFC03_Demo
 
             #endregion
             #endregion
+
+
+            using (var context = new CompanyG01DbContext())
+            {
+                var emp = new Employee { EmpName = "Nada" };
+                var proj = new Project { PName = "AI Project" };
+
+                context.Employees.Add(emp);
+                context.Projects.Add(proj); 
+                context.SaveChanges();
+
+                var empProj = new EmployeeProject
+                {
+                    EmployeeId = emp.EmpId,
+                    ProjectId = proj.Id 
+                };
+
+                context.EmployeeProjects.Add(empProj);
+                context.SaveChanges();
+            }
+            using (var context = new CompanyG01DbContext())
+            {
+                var employees = context.Employees
+                    .Include(e => e.EmployeeProjects)
+                    .ThenInclude(ep => ep.Project)
+                    .ToList();
+
+                foreach (var e in employees)
+                {
+                    Console.WriteLine($"Employee: {e.EmpName}");
+                    foreach (var ep in e.EmployeeProjects)
+                        Console.WriteLine($"  -> Project: {ep.Project.PName}");
+                }
+            }
+
+            using (var context = new CompanyG01DbContext())
+            {
+                var emp = context.Employees.FirstOrDefault(e => e.EmpName == "Nada");
+                if (emp != null)
+                {
+                    emp.EmpName = "Nada Elbadry";
+                    context.SaveChanges();
+                }
+            }
+            using (var context = new CompanyG01DbContext())
+            {
+                var emp = context.Employees.Include(e => e.EmployeeProjects)
+                                           .FirstOrDefault(e => e.EmpName == "Nada Elbadry");
+                if (emp != null)
+                {
+                    context.EmployeeProjects.RemoveRange(emp.EmployeeProjects);
+                    context.Employees.Remove(emp);
+                    context.SaveChanges();
+                }
+            }
+
+
+
 
         }
     }
